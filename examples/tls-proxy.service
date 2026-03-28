@@ -1,0 +1,33 @@
+[Unit]
+Description=TLS SNI Transparent Proxy
+After=network.target
+
+[Service]
+Type=simple
+User=tls-proxy
+Group=tls-proxy
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
+ExecStart=/usr/local/bin/tls-proxy \
+    -bind 0.0.0.0 \
+    -port 443 \
+    -metrics-addr 127.0.0.1:2112
+#    -domains "api.service.org,webhook.external.com" \
+#    -allow-from "10.0.0.0/8"
+
+Environment="HTTP_PROXY=http://10.1.0.1:3128"
+
+ProtectSystem=strict
+PrivateTmp=true
+ProtectHome=true
+NoNewPrivileges=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
